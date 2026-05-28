@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kahani Duniya 📖 Hindi Stories</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0a0a;
+  --surface: #1a1010;
+  --surface2: #221515;
+  --surface3: #2d1c1c;
+  --accent: #e05c5c;
+  --accent2: #c084fc;
+  --text: #f0eded;
+  --text2: #a89898;
+  --text3: #5c4a4a;
+  --border: rgba(255,255,255,0.07);
+  --green: #4ade80;
+  --red: #f87171;
+  --purple: #c084fc;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; overflow-x:hidden; }
+
+/* ── FAKE STORY SITE ── */
+#storyApp { min-height:100dvh; }
+
+.site-header {
+  background: linear-gradient(135deg, #1a0a0a, #2d1010);
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(224,92,92,0.2);
+  position: sticky; top:0; z-index:50;
+}
+
+.site-title-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.site-logo { font-size:26px; }
+.site-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--accent); }
+.site-sub { font-size:11px; color:var(--text2); }
+
+.search-wrap {
+  position:relative;
+}
+.search-input {
+  width:100%; padding:12px 44px 12px 16px;
+  background: var(--surface2);
+  border:1px solid rgba(224,92,92,0.25);
+  border-radius:14px;
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  outline:none;
+  transition: border-color 0.2s;
+}
+.search-input::placeholder { color:var(--text3); }
+.search-input:focus { border-color:rgba(224,92,92,0.5); }
+.search-icon { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:18px; pointer-events:none; }
+
+/* search results dropdown */
+.search-results {
+  position:absolute; top:calc(100% + 6px); left:0; right:0;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  z-index:100;
+  display:none;
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);
+}
+.search-results.open { display:block; }
+.search-result-item {
+  padding:12px 16px;
+  cursor:pointer;
+  border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+  display:flex; align-items:center; gap:10px;
+}
+.search-result-item:last-child { border-bottom:none; }
+.search-result-item:active { background:var(--surface3); }
+.sri-icon { font-size:18px; }
+.sri-title { font-size:13px; font-weight:500; }
+.sri-cat { font-size:11px; color:var(--text3); }
+
+/* categories */
+.categories {
+  display:flex; gap:8px;
+  padding:16px 18px 8px;
+  overflow-x:auto;
+}
+.categories::-webkit-scrollbar { display:none; }
+.cat-btn {
+  padding:7px 16px;
+  border-radius:20px;
+  border:1.5px solid var(--border);
+  background:var(--surface);
+  color:var(--text2);
+  font-family:'DM Sans',sans-serif;
+  font-size:12px; font-weight:500;
+  cursor:pointer; white-space:nowrap;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.cat-btn.active { background:rgba(224,92,92,0.15); border-color:var(--accent); color:var(--accent); }
+
+/* featured */
+.section-title {
+  font-family:'Syne',sans-serif;
+  font-size:16px; font-weight:700;
+  padding:16px 18px 10px;
+}
+
+.featured-card {
+  margin:0 18px 20px;
+  border-radius:18px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#2d0a0a,#1a0a1a);
+  border:1px solid rgba(224,92,92,0.2);
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.featured-card:active { transform:scale(0.98); }
+.featured-banner {
+  width:100%; height:160px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:80px;
+  background:linear-gradient(135deg,#1a0505,#0a0a1a);
+  position:relative; overflow:hidden;
+}
+.featured-banner::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(45,10,10,1) 0%, transparent 60%);
+}
+.featured-info { padding:14px 16px; }
+.featured-tag {
+  font-size:10px; font-weight:600;
+  background:rgba(224,92,92,0.2);
+  color:var(--accent);
+  padding:3px 10px; border-radius:20px;
+  display:inline-block; margin-bottom:8px;
+  text-transform:uppercase; letter-spacing:0.5px;
+}
+.featured-title { font-size:17px; font-weight:600; margin-bottom:4px; line-height:1.3; }
+.featured-excerpt { font-size:12px; color:var(--text2); line-height:1.5; }
+
+/* story grid */
+.stories-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:12px; padding:0 18px 20px;
+}
+.story-card {
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.story-card:active { transform:scale(0.96); }
+.story-emoji {
+  height:90px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px;
+  background:var(--surface2);
+}
+.story-info { padding:10px 12px; }
+.story-title { font-size:13px; font-weight:600; line-height:1.3; margin-bottom:4px; }
+.story-meta { font-size:10px; color:var(--text3); }
+
+/* story reader */
+#storyReader {
+  display:none; min-height:100dvh;
+  background:var(--bg);
+}
+.reader-header {
+  display:flex; align-items:center; gap:12px;
+  padding:16px 18px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:10;
+}
+.back-btn {
+  width:36px; height:36px; border-radius:10px;
+  border:none; background:var(--surface2);
+  color:var(--text); font-size:18px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.reader-title { font-size:15px; font-weight:600; flex:1; }
+.reader-body { padding:20px 18px 40px; line-height:1.9; font-size:15px; color:var(--text2); }
+.reader-body h2 { color:var(--text); font-size:20px; margin-bottom:16px; font-family:'Syne',sans-serif; }
+.reader-body p { margin-bottom:14px; }
+
+/* ══════════════════════════════
+   HIDDEN CHAT APP
+══════════════════════════════ */
+#chatApp {
+  display:none; position:fixed; inset:0; z-index:999;
+  background:#0a0a0f; flex-direction:column;
+}
+#chatApp.show { display:flex; }
+
+/* ── LOCK SCREEN ── */
+#lockScreen {
+  position:fixed; inset:0; z-index:1000;
+  background:#0a0a0f;
+  display:flex; align-items:center; justify-content:center;
+}
+#lockScreen.hidden { display:none; }
+
+.lock-wrap {
+  width:100%; max-width:340px;
+  padding:36px 28px;
+  display:flex; flex-direction:column;
+  align-items:center; gap:24px;
+}
+
+.lock-logo {
+  width:68px; height:68px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px;
+  box-shadow:0 0 40px rgba(168,85,247,0.4);
+  animation:glow 3s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,100%{box-shadow:0 0 30px rgba(168,85,247,0.3);}
+  50%{box-shadow:0 0 60px rgba(168,85,247,0.6);}
+}
+
+.lock-title { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; text-align:center; color:#f1f0f7; }
+.lock-sub { font-size:12px; color:#9998b8; text-align:center; }
+
+.user-btns { display:flex; gap:10px; width:100%; }
+.u-btn {
+  flex:1; padding:12px 8px;
+  border-radius:12px;
+  border:1.5px solid rgba(255,255,255,0.06);
+  background:#13131a;
+  color:#9998b8;
+  font-family:'DM Sans',sans-serif;
+  font-size:14px; font-weight:500;
+  cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  transition:all 0.2s;
+}
+.u-btn .av {
+  width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; color:#fff;
+}
+.u-btn.s-btn .av { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+.u-btn.v-btn .av { background:linear-gradient(135deg,#be185d,#f472b6); }
+.u-btn.sel { border-color:#c084fc; background:rgba(192,132,252,0.1); color:#f1f0f7; }
+
+.pin-dots { display:flex; gap:12px; justify-content:center; }
+.pin-dot { width:13px; height:13px; border-radius:50%; border:2px solid #5c5b78; transition:all 0.2s; }
+.pin-dot.filled { background:#c084fc; border-color:#c084fc; transform:scale(1.15); }
+
+.numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100%; }
+.nk {
+  aspect-ratio:1; border-radius:14px; border:none;
+  background:#1c1c27; color:#f1f0f7;
+  font-family:'DM Sans',sans-serif;
+  font-size:20px; font-weight:500;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s; user-select:none;
+}
+.nk:active { transform:scale(0.92); background:#252533; }
+.nk.del { font-size:16px; color:#9998b8; }
+.nk.ok { background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; font-size:16px; }
+.nk.ok:active { opacity:0.8; }
+.pin-err { font-size:12px; color:#f87171; text-align:center; min-height:16px; animation:shake 0.4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0);} 20%,60%{transform:translateX(-6px);} 40%,80%{transform:translateX(6px);} }
+
+/* ── CHAT HEADER ── */
+.chat-header {
+  display:flex; align-items:center;
+  padding:12px 16px;
+  background:#13131a;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  gap:10px; flex-shrink:0;
+}
+.ch-av {
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; font-weight:700; color:#fff;
+  position:relative; flex-shrink:0;
+}
+.ch-av.s { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+.ch-av.v { background:linear-gradient(135deg,#be185d,#f472b6); }
+.online-dot {
+  position:absolute; bottom:1px; right:1px;
+  width:10px; height:10px; border-radius:50%;
+  border:2px solid #13131a;
+}
+.online-dot.on { background:#4ade80; }
+.online-dot.off { background:#5c5b78; }
+.ch-info { flex:1; min-width:0; }
+.ch-name { font-size:15px; font-weight:600; color:#f1f0f7; }
+.ch-status { font-size:11px; color:#9998b8; }
+.ch-status.on { color:#4ade80; }
+.h-btns { display:flex; gap:7px; }
+.h-btn {
+  width:34px; height:34px; border-radius:9px;
+  border:none; background:#1c1c27;
+  color:#9998b8; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; transition:all 0.2s;
+}
+.h-btn:active { transform:scale(0.9); }
+.sos-btn {
+  width:34px; height:34px; border-radius:9px;
+  border:none; background:rgba(248,113,113,0.12);
+  color:#f87171; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px;
+  animation:sos-pulse 2.5s ease-in-out infinite;
+}
+@keyframes sos-pulse {
+  0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.3);}
+  50%{box-shadow:0 0 0 5px rgba(248,113,113,0);}
+}
+.sos-btn:active { transform:scale(0.9); }
+
+/* ── MESSAGES ── */
+.msgs-area {
+  flex:1; overflow-y:auto;
+  padding:14px 12px; display:flex;
+  flex-direction:column; gap:3px;
+  scroll-behavior:smooth;
+  background:#0a0a0f;
+}
+.msgs-area::-webkit-scrollbar { width:2px; }
+.msgs-area::-webkit-scrollbar-thumb { background:#252533; border-radius:10px; }
+
+.date-sep { text-align:center; padding:8px 0; }
+.date-sep span {
+  font-size:10px; color:#5c5b78;
+  background:#1c1c27; padding:4px 12px;
+  border-radius:20px; border:1px solid rgba(255,255,255,0.06);
+}
+
+.msg-row {
+  display:flex; align-items:flex-end; gap:6px;
+  max-width:76%;
+  animation:msgIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes msgIn { from{opacity:0;transform:translateY(8px) scale(0.95);} to{opacity:1;transform:none;} }
+.msg-row.sent { margin-left:auto; flex-direction:row-reverse; }
+.msg-row.recv { margin-right:auto; }
+
+.msg-bubble {
+  padding:9px 13px; border-radius:16px;
+  font-size:14px; line-height:1.5;
+  word-break:break-word;
+}
+.msg-row.sent .msg-bubble {
+  background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff; border-bottom-right-radius:4px;
+}
+.msg-row.recv .msg-bubble {
+  background:#1e1e2e; color:#f1f0f7;
+  border-bottom-left-radius:4px;
+  border:1px solid rgba(255,255,255,0.06);
+}
+.msg-meta {
+  display:flex; align-items:center; gap:3px;
+  font-size:10px; margin-top:3px;
+  justify-content:flex-end;
+}
+.msg-row.sent .msg-meta { color:rgba(255,255,255,0.55); }
+.msg-row.recv .msg-meta { color:#5c5b78; }
+.tick { font-size:12px; }
+.tick.seen { color:#60a5fa; }
+.tick.unseen { color:rgba(255,255,255,0.4); }
+.del-timer {
+  font-size:9px; color:#5c5b78;
+  background:rgba(248,113,113,0.1);
+  padding:2px 6px; border-radius:20px;
+  margin-top:2px; display:inline-block;
+}
+.del-timer.urgent { color:#f87171; }
+
+.msg-img { max-width:190px; border-radius:13px; cursor:pointer; display:block; }
+.msg-row.sent .msg-img { border-bottom-right-radius:4px; }
+.msg-row.recv .msg-img { border-bottom-left-radius:4px; }
+.img-wrap { position:relative; display:inline-block; }
+.save-img-btn {
+  position:absolute; top:5px; right:5px;
+  background:rgba(0,0,0,0.65); border:none;
+  color:#fff; width:26px; height:26px;
+  border-radius:7px; cursor:pointer;
+  font-size:12px; display:flex; align-items:center; justify-content:center;
+}
+
+/* ── INPUT ── */
+.input-area {
+  display:flex; align-items:flex-end; gap:8px;
+  padding:10px 12px;
+  background:#13131a;
+  border-top:1px solid rgba(255,255,255,0.06);
+  flex-shrink:0;
+}
+.input-wrap {
+  flex:1; background:#1c1c27;
+  border-radius:20px; border:1px solid rgba(255,255,255,0.06);
+  display:flex; align-items:flex-end;
+  padding:9px 12px; gap:7px;
+  transition:border-color 0.2s;
+}
+.input-wrap:focus-within { border-color:rgba(192,132,252,0.35); }
+.attach-btn { background:none; border:none; color:#5c5b78; font-size:17px; cursor:pointer; flex-shrink:0; }
+.attach-btn:active { color:#c084fc; }
+#msgInput {
+  flex:1; background:none; border:none; outline:none;
+  color:#f1f0f7; font-family:'DM Sans',sans-serif;
+  font-size:15px; resize:none; max-height:90px; line-height:1.4;
+}
+#msgInput::placeholder { color:#5c5b78; }
+.send-btn {
+  width:42px; height:42px; border-radius:50%;
+  border:none; background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff; font-size:17px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px rgba(124,58,237,0.4);
+  transition:all 0.2s; flex-shrink:0;
+}
+.send-btn:active { transform:scale(0.9); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display:flex; background:#13131a;
+  border-top:1px solid rgba(255,255,255,0.06);
+  flex-shrink:0;
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  padding:9px 8px 11px; cursor:pointer; gap:3px;
+  color:#5c5b78; background:none; border:none;
+  font-family:'DM Sans',sans-serif; font-size:10px;
+  transition:color 0.2s;
+}
+.nav-item.active { color:#c084fc; }
+.nav-icon { font-size:19px; }
+
+/* ── SAVE BOX ── */
+#saveScreen { display:none; flex-direction:column; flex:1; overflow:hidden; }
+#saveScreen.show { display:flex; }
+.save-hdr { display:flex; align-items:center; gap:10px; padding:18px 18px 12px; flex-shrink:0; }
+.save-hdr h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; flex:1; color:#f1f0f7; }
+.save-tabs { display:flex; gap:8px; padding:0 18px 12px; flex-shrink:0; }
+.save-tab {
+  padding:7px 16px; border-radius:20px;
+  border:1.5px solid rgba(255,255,255,0.06);
+  background:none; color:#9998b8;
+  font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500;
+  cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; gap:5px;
+}
+.save-tab .stav {
+  width:18px; height:18px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:8px; font-weight:700; color:#fff;
+}
+.save-tab .stav.s { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+.save-tab .stav.v { background:linear-gradient(135deg,#be185d,#f472b6); }
+.save-tab.active { background:rgba(192,132,252,0.1); border-color:#c084fc; color:#c084fc; }
+.save-grid {
+  flex:1; overflow-y:auto;
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:3px; padding:0 14px 14px;
+  align-content:start;
+}
+.save-grid::-webkit-scrollbar { display:none; }
+.save-item {
+  aspect-ratio:1; border-radius:9px; overflow:hidden;
+  background:#1c1c27; border:1px solid rgba(255,255,255,0.06);
+  cursor:pointer;
+}
+.save-item img { width:100%; height:100%; object-fit:cover; }
+.save-empty {
+  grid-column:1/-1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:10px; padding:50px 20px; color:#5c5b78;
+}
+.save-empty .ei { font-size:44px; opacity:0.4; }
+.save-empty p { font-size:12px; text-align:center; }
+
+/* ── SETTINGS ── */
+#settingsScreen { display:none; flex-direction:column; flex:1; overflow:hidden; }
+#settingsScreen.show { display:flex; }
+.sett-hdr { padding:18px 18px 12px; flex-shrink:0; }
+.sett-hdr h2 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:#f1f0f7; }
+.sett-list { flex:1; overflow-y:auto; padding:0 14px 20px; }
+.sett-section { margin-bottom:20px; }
+.sett-sec-title {
+  font-size:10px; font-weight:600; color:#5c5b78;
+  text-transform:uppercase; letter-spacing:1px;
+  padding:0 4px; margin-bottom:6px;
+}
+.sett-item {
+  display:flex; align-items:center; gap:12px;
+  padding:13px 14px; background:#13131a;
+  border-radius:12px; margin-bottom:2px;
+  cursor:pointer; transition:background 0.2s;
+  border:1px solid rgba(255,255,255,0.05);
+}
+.sett-item:active { background:#1c1c27; }
+.sett-icon {
+  width:34px; height:34px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;
+}
+.sett-info { flex:1; }
+.sett-title { font-size:14px; font-weight:500; color:#f1f0f7; }
+.sett-sub { font-size:11px; color:#9998b8; margin-top:1px; }
+.sett-arrow { color:#5c5b78; font-size:13px; }
+.sett-item.danger { background:rgba(248,113,113,0.07); border-color:rgba(248,113,113,0.15); }
+.sett-item.danger .sett-title { color:#f87171; }
+
+/* ── MODALS ── */
+.overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.88);
+  backdrop-filter:blur(8px);
+  z-index:2000;
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+.modal-card {
+  background:#13131a; border-radius:20px;
+  padding:22px; width:100%; max-width:310px;
+  border:1px solid rgba(255,255,255,0.07);
+  animation:slideUp 0.22s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp { from{transform:translateY(25px);opacity:0;} to{transform:none;opacity:1;} }
+.modal-title { font-family:'Syne',sans-serif; font-size:17px; font-weight:800; margin-bottom:5px; color:#f1f0f7; }
+.modal-sub { font-size:12px; color:#9998b8; margin-bottom:18px; }
+.modal-actions { display:flex; gap:8px; }
+.mbtn {
+  flex:1; padding:12px; border-radius:11px; border:none;
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all 0.2s;
+}
+.mbtn:active { transform:scale(0.97); }
+.mbtn.cancel { background:#1c1c27; color:#9998b8; }
+.mbtn.confirm { background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+.mbtn.danger { background:rgba(248,113,113,0.15); color:#f87171; border:1px solid rgba(248,113,113,0.25); }
+
+/* image viewer */
+.img-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.96);
+  z-index:3000; display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.img-overlay.open { display:flex; }
+.img-overlay img { max-width:100%; max-height:80vh; border-radius:10px; object-fit:contain; }
+.img-close {
+  position:absolute; top:18px; right:18px;
+  width:34px; height:34px; border-radius:50%;
+  border:none; background:rgba(255,255,255,0.12);
+  color:#fff; font-size:17px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* toast */
+.toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+  background:#252533; color:#f1f0f7;
+  padding:9px 18px; border-radius:20px;
+  font-size:12px; z-index:5000;
+  border:1px solid rgba(255,255,255,0.07);
+  opacity:0; pointer-events:none; transition:opacity 0.3s;
+  white-space:nowrap;
+}
+.toast.show { opacity:1; }
+
+/* emergency / fake screen */
+#fakeScreen {
+  position:fixed; inset:0; z-index:9999;
+  background:#0f0a0a;
+  display:none; flex-direction:column;
+}
+#fakeScreen.show { display:flex; }
+
+/* change pin numpad inside modal */
+.cp-dots { display:flex; gap:12px; justify-content:center; margin:12px 0; }
+.cp-dot { width:12px; height:12px; border-radius:50%; border:2px solid #5c5b78; transition:all 0.2s; }
+.cp-dot.filled { background:#c084fc; border-color:#c084fc; transform:scale(1.1); }
+.cp-numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.cp-nk {
+  aspect-ratio:1; border-radius:12px; border:none;
+  background:#1c1c27; color:#f1f0f7;
+  font-family:'DM Sans',sans-serif; font-size:18px; font-weight:500;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s;
+}
+.cp-nk:active { transform:scale(0.92); }
+.cp-nk.del { font-size:14px; color:#9998b8; }
+.cp-nk.ok { background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; font-size:14px; }
+
+/* ── SHAKE ANIM ── */
+.shake { animation:shake 0.4s ease; }
+
+/* ─── FAKE SCREEN content ─── */
+.fake-site-header { background:linear-gradient(135deg,#1a0a0a,#2d1010); padding:16px 18px; border-bottom:1px solid rgba(224,92,92,0.2); position:sticky; top:0; z-index:50; }
+.fake-story-content { padding:20px 18px; overflow-y:auto; flex:1; }
+
+/* Security: screenshot protection hint */
+body { -webkit-user-select:none; user-select:none; }
+</style>
+</head>
+<body>
+
+<!-- ████████████████████████████████
+     FAKE STORY SITE
+████████████████████████████████ -->
+<div id="storyApp">
+
+  <!-- Sticky header with real search -->
+  <div class="site-header">
+    <div class="site-title-row">
+      <div class="site-logo">📖</div>
+      <div>
+        <div class="site-title">Kahani Duniya</div>
+        <div class="site-sub">Hindi Horror &amp; Thriller Stories</div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="Kahani dhundho..." autocomplete="off" oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)">
+      <span class="search-icon">🔍</span>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="categories">
+    <button class="cat-btn active">Sab</button>
+    <button class="cat-btn">👻 Bhoot</button>
+    <button class="cat-btn">🔪 Thriller</button>
+    <button class="cat-btn">💀 Darawani</button>
+    <button class="cat-btn">🌙 Rahasya</button>
+    <button class="cat-btn">😈 Shaitan</button>
+  </div>
+
+  <!-- Featured -->
+  <div class="section-title">⭐ Featured Story</div>
+  <div class="featured-card" onclick="openStory('featured')">
+    <div class="featured-banner">👁️</div>
+    <div class="featured-info">
+      <div class="featured-tag">👻 Bhootiya</div>
+      <div class="featured-title">Woh Purani Haveli</div>
+      <div class="featured-excerpt">Raat ke 3 baje jab Arjun ne us purani haveli ka darwaza khola, usse pata nahi tha ki uski zindagi badalne wali hai hamesha ke liye...</div>
+    </div>
+  </div>
+
+  <!-- Stories Grid -->
+  <div class="section-title">🔥 Trending</div>
+  <div class="stories-grid">
+    <div class="story-card" onclick="openStory('s1')"><div class="story-emoji">🪞</div><div class="story-info"><div class="story-title">Sheeshe Ka Raaz</div><div class="story-meta">👁️ 12.4k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s2')"><div class="story-emoji">🌑</div><div class="story-info"><div class="story-title">Andheri Raat</div><div class="story-meta">👁️ 9.1k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s3')"><div class="story-emoji">🕯️</div><div class="story-info"><div class="story-title">Mombatti</div><div class="story-meta">👁️ 7.8k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s4')"><div class="story-emoji">🚪</div><div class="story-info"><div class="story-title">Band Kamra</div><div class="story-meta">👁️ 15.2k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s5')"><div class="story-emoji">🌲</div><div class="story-info"><div class="story-title">Jungle Ki Awaaz</div><div class="story-meta">👁️ 6.3k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s6')"><div class="story-emoji">💀</div><div class="story-info"><div class="story-title">Kabristaan</div><div class="story-meta">👁️ 11.7k reads</div></div></div>
+  </div>
+
+  <div class="section-title">🆕 Nayi Kahaniyaan</div>
+  <div class="stories-grid">
+    <div class="story-card" onclick="openStory('s7')"><div class="story-emoji">🔮</div><div class="story-info"><div class="story-title">Jadu Ka Khel</div><div class="story-meta">👁️ 2.1k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s8')"><div class="story-emoji">🌊</div><div class="story-info"><div class="story-title">Nadhi Ka Bhoot</div><div class="story-meta">👁️ 3.4k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s9')"><div class="story-emoji">🌫️</div><div class="story-info"><div class="story-title">Dhundh Mein Kho Gaya</div><div class="story-meta">👁️ 1.9k reads</div></div></div>
+    <div class="story-card" onclick="openStory('s10')"><div class="story-emoji">🦇</div><div class="story-info"><div class="story-title">Chhipkali Wala Ghar</div><div class="story-meta">👁️ 4.5k reads</div></div></div>
+  </div>
+  <div style="height:30px"></div>
+</div>
+
+<!-- Story Reader -->
+<div id="storyReader">
+  <div class="reader-header">
+    <button class="back-btn" onclick="closeStory()">←</button>
+    <div class="reader-title" id="readerTitle">—</div>
+  </div>
+  <div class="reader-body" id="readerBody"></div>
+</div>
+
+<!-- ████████████████████████████████
+     HIDDEN CHAT APP
+████████████████████████████████ -->
+<div id="chatApp">
+
+  <!-- Lock Screen -->
+  <div id="lockScreen">
+    <div class="lock-wrap">
+      <div class="lock-logo">💜</div>
+      <div class="lock-title">Sirf Hamara</div>
+      <div class="lock-sub">Apna account choose karo</div>
+
+      <div class="user-btns">
+        <button class="u-btn s-btn" onclick="selectUser('S')">
+          <div class="av">S</div> S
+        </button>
+        <button class="u-btn v-btn" onclick="selectUser('V')">
+          <div class="av">V</div> V
+        </button>
+      </div>
+
+      <div class="pin-dots">
+        <div class="pin-dot" id="d0"></div>
+        <div class="pin-dot" id="d1"></div>
+        <div class="pin-dot" id="d2"></div>
+        <div class="pin-dot" id="d3"></div>
+      </div>
+
+      <div class="numpad">
+        <button class="nk" onclick="np('1')">1</button>
+        <button class="nk" onclick="np('2')">2</button>
+        <button class="nk" onclick="np('3')">3</button>
+        <button class="nk" onclick="np('4')">4</button>
+        <button class="nk" onclick="np('5')">5</button>
+        <button class="nk" onclick="np('6')">6</button>
+        <button class="nk" onclick="np('7')">7</button>
+        <button class="nk" onclick="np('8')">8</button>
+        <button class="nk" onclick="np('9')">9</button>
+        <button class="nk del" onclick="nd()">⌫</button>
+        <button class="nk" onclick="np('0')">0</button>
+        <button class="nk ok" onclick="ne()">✓</button>
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+    </div>
+  </div>
+
+  <!-- Main Chat UI (inside chatApp, below lockScreen) -->
+  <div id="mainUI" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+
+    <!-- Chat Screen -->
+    <div id="chatScreen" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="chat-header">
+        <div class="ch-av" id="chAv"><div class="online-dot" id="onlineDot"></div></div>
+        <div class="ch-info">
+          <div class="ch-name" id="chName">—</div>
+          <div class="ch-status" id="chStatus">—</div>
+        </div>
+        <div class="h-btns">
+          <button class="sos-btn" onclick="triggerSOS()" title="Emergency">🚨</button>
+          <button class="h-btn" onclick="openLogoutModal()">⏻</button>
+        </div>
+      </div>
+
+      <div class="msgs-area" id="msgsArea">
+        <div class="date-sep"><span>Today</span></div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrap">
+          <button class="attach-btn" onclick="document.getElementById('fileIn').click()">📎</button>
+          <textarea id="msgInput" rows="1" placeholder="Message..." oninput="autoResize(this)"></textarea>
+        </div>
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- Save Box Screen -->
+    <div id="saveScreen">
+      <div class="save-hdr"><div style="font-size:22px">🔒</div><h2>Save Box</h2></div>
+      <div class="save-tabs">
+        <button class="save-tab active" onclick="switchSaveTab('S',this)"><div class="stav s">S</div> My Box</button>
+        <button class="save-tab" onclick="switchSaveTab('V',this)"><div class="stav v">V</div> V's Box</button>
+      </div>
+      <div class="save-grid" id="saveGrid"></div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settingsScreen">
+      <div class="sett-hdr"><h2>Settings ⚙️</h2></div>
+      <div class="sett-list">
+        <div class="sett-section">
+          <div class="sett-sec-title">Account</div>
+          <div class="sett-item">
+            <div class="sett-icon" id="myAvIcon" style="font-weight:700;color:#fff;font-size:17px;"></div>
+            <div class="sett-info"><div class="sett-title" id="myNameSett">—</div><div class="sett-sub">Currently logged in</div></div>
+          </div>
+        </div>
+        <div class="sett-section">
+          <div class="sett-sec-title">Security</div>
+          <div class="sett-item" onclick="openChangePIN()">
+            <div class="sett-icon" style="background:rgba(192,132,252,0.15)">🔑</div>
+            <div class="sett-info"><div class="sett-title">Change PIN</div><div class="sett-sub">Update your 4-digit password</div></div>
+            <div class="sett-arrow">›</div>
+          </div>
+          <div class="sett-item" onclick="openLogoutModal()">
+            <div class="sett-icon" style="background:rgba(99,102,241,0.15)">🚪</div>
+            <div class="sett-info"><div class="sett-title">Remote Logout</div><div class="sett-sub">Dosre ka account logout karo</div></div>
+            <div class="sett-arrow">›</div>
+          </div>
+          <div class="sett-item">
+            <div class="sett-icon" style="background:rgba(74,222,128,0.15)">⏱️</div>
+            <div class="sett-info"><div class="sett-title">Auto-Delete</div><div class="sett-sub">Messages 4 minute mein delete</div></div>
+            <div style="font-size:11px;color:#4ade80;font-weight:600">ON</div>
+          </div>
+        </div>
+        <div class="sett-section">
+          <div class="sett-sec-title">Danger</div>
+          <div class="sett-item danger" onclick="logoutSelf()">
+            <div class="sett-icon" style="background:rgba(248,113,113,0.15)">🔓</div>
+            <div class="sett-info"><div class="sett-title">Log Out</div><div class="sett-sub">Wapas lock screen pe jao</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-chat" onclick="switchTab('chat')"><span class="nav-icon">💬</span><span>Chat</span></button>
+      <button class="nav-item" id="nav-save" onclick="switchTab('save')"><span class="nav-icon">🔒</span><span>Save Box</span></button>
+      <button class="nav-item" id="nav-sett" onclick="switchTab('sett')"><span class="nav-icon">⚙️</span><span>Settings</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Fake Emergency Screen (looks like story app) -->
+<div id="fakeScreen">
+  <div class="site-header" style="padding:12px 18px;">
+    <div class="site-title-row">
+      <div class="site-logo">📖</div>
+      <div><div class="site-title">Kahani Duniya</div><div class="site-sub">Hindi Horror &amp; Thriller Stories</div></div>
+    </div>
+  </div>
+  <div class="fake-story-content">
+    <div class="featured-card" style="margin:0 0 16px">
+      <div class="featured-banner">🕯️</div>
+      <div class="featured-info">
+        <div class="featured-tag">⭐ Popular</div>
+        <div class="featured-title">Mombatti Wali Raat</div>
+        <div class="featured-excerpt">Jab bijli gayi to Sunita ne mombatti jalai... lekin us andheron mein kuch aur bhi tha jo sirf woh dekh sakti thi...</div>
+      </div>
+    </div>
+    <div style="font-size:13px;color:#5c4a4a;text-align:center;margin-top:30px">Screen tap karo dobara padhne ke liye</div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="overlay" id="logoutModal">
+  <div class="modal-card">
+    <div class="modal-title">Remote Logout 🚪</div>
+    <div class="modal-sub" id="logoutSub">Dosre ko logout karna chahte ho? Unhe dubara PIN daalna padega.</div>
+    <div class="modal-actions">
+      <button class="mbtn cancel" onclick="closeOverlay('logoutModal')">Cancel</button>
+      <button class="mbtn danger" onclick="doRemoteLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="changePINModal">
+  <div class="modal-card">
+    <div class="modal-title">Naya PIN set karo 🔑</div>
+    <div class="modal-sub">4-digit naya PIN enter karo</div>
+    <div class="cp-dots">
+      <div class="cp-dot" id="cp0"></div>
+      <div class="cp-dot" id="cp1"></div>
+      <div class="cp-dot" id="cp2"></div>
+      <div class="cp-dot" id="cp3"></div>
+    </div>
+    <div class="cp-numpad">
+      <button class="cp-nk" onclick="cpn('1')">1</button>
+      <button class="cp-nk" onclick="cpn('2')">2</button>
+      <button class="cp-nk" onclick="cpn('3')">3</button>
+      <button class="cp-nk" onclick="cpn('4')">4</button>
+      <button class="cp-nk" onclick="cpn('5')">5</button>
+      <button class="cp-nk" onclick="cpn('6')">6</button>
+      <button class="cp-nk" onclick="cpn('7')">7</button>
+      <button class="cp-nk" onclick="cpn('8')">8</button>
+      <button class="cp-nk" onclick="cpn('9')">9</button>
+      <button class="cp-nk del" onclick="cpd()">⌫</button>
+      <button class="cp-nk" onclick="cpn('0')">0</button>
+      <button class="cp-nk ok" onclick="cpe()">✓</button>
+    </div>
+    <div class="modal-actions">
+      <button class="mbtn cancel" onclick="closeOverlay('changePINModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="img-overlay" id="imgOverlay" onclick="closeImgOverlay()">
+  <button class="img-close" onclick="closeImgOverlay()">✕</button>
+  <img id="imgOverlaySrc" src="" alt="">
+</div>
+
+<input type="file" id="fileIn" accept="image/*" onchange="handleFile(event)" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══ STORIES DATA ═══
+const STORIES = {
+  featured: { title:'Woh Purani Haveli', text:`<h2>Woh Purani Haveli</h2><p>Raat ke 3 baje jab Arjun ne us purani haveli ka darwaza khola, usse pata nahi tha ki uski zindagi badalne wali hai hamesha ke liye.</p><p>Shehar ke bahar ek sunsan jagah mein khadi woh haveli barson se band thi. Logo ka kehna tha ki wahan kuch rehta hai, kuch jo is duniya ka nahi. Lekin Arjun ek journalist tha — usse sirf facts pe yakeen tha, darr par nahi.</p><p>"Koi nahi hai yahan," usne apne aap se kaha, torch jalate hue. Lekin jaise hi woh andar daakhil hua, peeche se darwaza band ho gaya — apne aap.</p><p>Andhera tha. Gehra, bhaari andhera. Torch ki roshni mein woh purani tasveerein dikhti thin — deewarein pe latkti, aankhon mein kuch ajeeb si chamak liye. Arjun ko laga jaise woh tasveerein usse dekh rahi hain.</p><p>Tabhii upar se kisi ke chalne ki awaaz aayi...</p><p>Ek dum se. Ek dum se band ho gayi sab awaazein. Aur Arjun ne dekha — seedha uske saamne, andheron mein — ek chehra. Musakurata hua.</p><p><em>Uske baad Arjun wapas nahi aaya. Sirf uski diary mili, jisme likha tha: "Woh mujhe dekh raha tha jab mein usse dekh raha tha."</em></p>` },
+  s1: { title:'Sheeshe Ka Raaz', text:`<h2>Sheeshe Ka Raaz</h2><p>Puja ne us purana aayna kharid liya tha bazaar se, aadhe daam mein. Dukandaar ne ek ajeeb si nazar se usse dekha tha.</p><p>"Yeh mat lo," usne kaha tha. Lekin Puja hans ke chali gayi.</p><p>Ghar mein lagate hi usne mehsoos kiya — woh aayna thoda alag tha. Usmein prativiimb thoda... der se banta tha. Jaise kuch seconds ka fark.</p><p>Teen din baad, raat ko, Puja ne dekha ki aayne mein uski parchhain ab bhi khadi thi. Jabki Puja chal chuki thi.</p><p>Aur woh parchhain... muskura rahi thi.</p>` },
+  s2: { title:'Andheri Raat', text:`<h2>Andheri Raat</h2><p>Bijli gayi thi poore mohalle mein. Rahul akela tha ghar mein. Mobile ki battery bhi khatam.</p><p>Tabhi phone ki screen ek baar aur jali. Ek message: "Main bahar hoon. Darwaza khol."</p><p>Rahul ghabra gaya. Usne number dekha — yeh toh uske dost ka number tha jo teen saal pehle guzar chuka tha.</p>` },
+  s3: { title:'Mombatti', text:`<h2>Mombatti</h2><p>Savitri roz raat ko ek mombatti jalati thi apni maa ki tasveer ke saamne. Unka ek saal pehle inteqaal hua tha.</p><p>Ek raat mombatti ki lau bujhne lagi, jabki hawa bilkul nahi thi. Aur maa ki tasveer mein... aankhein thodi si badal gayi thin. Jaise woh... aansu rok rahi hon.</p><p>Savitri ne tasveer ko haath lagaaya. Tasveer thandi thi. Barf jaisi thandi.</p>` },
+  s4: { title:'Band Kamra', text:`<h2>Band Kamra</h2><p>Uske naye ghar mein ek kamra hamesha band rehta tha. Zamindaar ne strictly mana kiya tha.</p><p>Curiosity se Vikram ne ek raat tak lock toda. Andar sirf ek kursi thi. Beech mein.</p><p>Subah zamindaar ne dekha toh woh rone laga. "Woh kursi... kal raat yahan nahi thi," usne kaha.</p>` },
+  s5: { title:'Jungle Ki Awaaz', text:`<h2>Jungle Ki Awaaz</h2><p>Trekkers ka group jungle mein kho gaya tha. Raat mein ek awaaz aane lagi — bilkul kissi bacche ki tarah.</p><p>Group leader ne kaha awaaz ki taraf mat jao. Lekin ek ladka chala gaya.</p><p>Subah woh wapas aaya. Lekin uski aankhein... alag thi. Bilkul alag rang ki.</p>` },
+  s6: { title:'Kabristaan', text:`<h2>Kabristaan</h2><p>Shortcut lene ki koshish mein Meena raat ko kabristaan ke paas se guzri.</p><p>Ek awaaz aayi: "Yahan mat aana."</p><p>Woh ruki. Ghoom ke dekha. Koi nahi tha.</p><p>Agle din usne suna — uss raaste mein raat ko ek gaadi ka accident hua. Exactly jahan woh thi.</p>` },
+  s7: { title:'Jadu Ka Khel', text:`<h2>Jadu Ka Khel</h2><p>Rohan ke paas ek taash ka joker tha. Ajeeb si baat — chahe kahin bhi rakho, subah woh wahin milta tha jahan Rohan hota.</p><p>Ek din Rohan ne use phenk diya. Doosre din woh joker... uski pocket mein tha.</p>` },
+  s8: { title:'Nadhi Ka Bhoot', text:`<h2>Nadhi Ka Bhoot</h2><p>Gaon ke log kehte the — raat ke baad nadhi ke paas mat jaao. Koi awaaz bulati hai wahan se.</p><p>Riya ne suna. Meethi si, parichit si awaaz. Uski dadi ki awaaz jaisi. Jo ek saal pehle usi nadhi mein...</p>` },
+  s9: { title:'Dhundh Mein Kho Gaya', text:`<h2>Dhundh Mein Kho Gaya</h2><p>Sardi ki subah, ghani dhundh mein Amar apne ghar ka raasta bhool gaya. Ek ghar dikha. Roshni thi andar.</p><p>Andar ek aurat thi. Chai banayi. Baatein ki. Subah jab dhundh chhayi — ghar tha hi nahi wahan.</p><p>Sirf ek patthar tha. Aur uspe ek naam lika tha. Amar ka naam. Aur ek tarikh — 40 saal purani.</p>` },
+  s10: { title:'Chhipkali Wala Ghar', text:`<h2>Chhipkali Wala Ghar</h2><p>Naye kiraye ke ghar mein aate hi Sunita ne notice kiya — ghar mein ek bhi chhipkali nahi. Itne purane ghar mein. Ajeeb.</p><p>Padosin ne bataya: "Chhipkaliyan yahan nahi rehti. Woh jaanti hain na."</p><p>"Kya jaanti hain?" Sunita ne poocha.</p><p>Padosin ne darwaza band kar liya bina jawab diye.</p>` }
+};
+
+// Search data
+const SEARCH_ITEMS = [
+  { title:'Woh Purani Haveli', cat:'👻 Bhoot', id:'featured' },
+  { title:'Sheeshe Ka Raaz', cat:'🪞 Rahasya', id:'s1' },
+  { title:'Andheri Raat', cat:'🌑 Darawani', id:'s2' },
+  { title:'Mombatti', cat:'🕯️ Bhoot', id:'s3' },
+  { title:'Band Kamra', cat:'🔪 Thriller', id:'s4' },
+  { title:'Jungle Ki Awaaz', cat:'🌲 Rahasya', id:'s5' },
+  { title:'Kabristaan', cat:'💀 Bhoot', id:'s6' },
+  { title:'Jadu Ka Khel', cat:'🔮 Rahasya', id:'s7' },
+  { title:'Nadhi Ka Bhoot', cat:'🌊 Bhoot', id:'s8' },
+  { title:'Dhundh Mein Kho Gaya', cat:'🌫️ Thriller', id:'s9' },
+  { title:'Chhipkali Wala Ghar', cat:'😈 Darawani', id:'s10' },
+];
+
+// SECRET KEYWORD
+const SECRET_KEYWORD = 'computer';
+
+function handleSearch(val) {
+  const q = val.trim().toLowerCase();
+  const resultsEl = document.getElementById('searchResults');
+
+  // SECRET TRIGGER
+  if (q === SECRET_KEYWORD) {
+    document.getElementById('searchInput').value = '';
+    resultsEl.classList.remove('open');
+    resultsEl.innerHTML = '';
+    openChatApp();
+    return;
+  }
+
+  if (!q) { resultsEl.classList.remove('open'); return; }
+
+  const filtered = SEARCH_ITEMS.filter(s => s.title.toLowerCase().includes(q));
+  if (!filtered.length) { resultsEl.classList.remove('open'); return; }
+
+  resultsEl.innerHTML = filtered.map(s => `
+    <div class="search-result-item" onclick="openStory('${s.id}');closeSearch()">
+      <div class="sri-icon">📖</div>
+      <div><div class="sri-title">${s.title}</div><div class="sri-cat">${s.cat}</div></div>
+    </div>`).join('');
+  resultsEl.classList.add('open');
+}
+
+function closeSearch() {
+  document.getElementById('searchResults').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) closeSearch();
+});
+
+function openStory(id) {
+  const s = STORIES[id];
+  if (!s) return;
+  document.getElementById('readerTitle').textContent = s.title;
+  document.getElementById('readerBody').innerHTML = s.text;
+  document.getElementById('storyApp').style.display = 'none';
+  document.getElementById('storyReader').style.display = 'block';
+}
+function closeStory() {
+  document.getElementById('storyApp').style.display = 'block';
+  document.getElementById('storyReader').style.display = 'none';
+}
+
+// ═══ CHAT APP STATE ═══
+const PINS = { S:'1234', V:'5678' };
+let CS = {
+  user: null, selUser:'S', pin:'',
+  messages: [], saveBox:{S:[],V:[]},
+  status:{S:null,V:null}, loggedIn:{S:false,V:false},
+  saveTab:'S', cpPin:'', curTab:'chat'
+};
+
+function loadCS() {
+  try {
+    const d = localStorage.getItem('_kd_priv');
+    if (d) {
+      const p = JSON.parse(atob(d));
+      CS.messages = p.m||[];
+      CS.saveBox = p.sb||{S:[],V:[]};
+      CS.loggedIn = p.li||{S:false,V:false};
+      CS.status = p.st||{S:null,V:null};
+      if(p.pins) { PINS.S=p.pins.S; PINS.V=p.pins.V; }
+    }
+  } catch(e) {}
+}
+
+function saveCS() {
+  try {
+    const d = { m:CS.messages, sb:CS.saveBox, li:CS.loggedIn, st:CS.status, pins:{S:PINS.S,V:PINS.V} };
+    localStorage.setItem('_kd_priv', btoa(JSON.stringify(d)));
+  } catch(e) {}
+}
+
+function openChatApp() {
+  document.getElementById('chatApp').classList.add('show');
+  document.getElementById('lockScreen').classList.remove('hidden');
+  document.getElementById('mainUI').style.display = 'none';
+}
+
+// ─── LOCK ───
+function selectUser(u) {
+  CS.selUser = u; CS.pin = '';
+  updateDots('d');
+  document.getElementById('pinErr').textContent = '';
+  document.querySelectorAll('.u-btn').forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`.${u.toLowerCase()}-btn`).classList.add('sel');
+}
+function np(n) {
+  if(CS.pin.length>=4) return;
+  CS.pin+=n; updateDots('d');
+  if(CS.pin.length===4) setTimeout(ne,180);
+}
+function nd() { CS.pin=CS.pin.slice(0,-1); updateDots('d'); }
+function ne() {
+  if(!CS.selUser){showPinErr('Account select karo');return;}
+  if(CS.pin.length<4){showPinErr('4-digit PIN daalo');return;}
+  if(CS.pin===PINS[CS.selUser]) {
+    CS.user=CS.selUser;
+    CS.loggedIn[CS.user]=true;
+    CS.status[CS.user]=null;
+    saveCS();
+    document.getElementById('lockScreen').classList.add('hidden');
+    document.getElementById('mainUI').style.display='flex';
+    document.getElementById('mainUI').style.flexDirection='column';
+    document.getElementById('mainUI').style.flex='1';
+    document.getElementById('mainUI').style.overflow='hidden';
+    switchTab('chat');
+    updateHeader();
+    renderMsgs();
+    startAutoDelete();
+  } else {
+    CS.pin=''; updateDots('d');
+    showPinErr('Wrong PIN ✕');
+  }
+}
+function showPinErr(msg) {
+  const el=document.getElementById('pinErr');
+  el.textContent=msg;
+  el.className='pin-err';
+  void el.offsetWidth;
+  el.className='pin-err shake';
+  setTimeout(()=>el.textContent='',2000);
+}
+function updateDots(p) {
+  const buf = p==='d'?CS.pin:CS.cpPin;
+  for(let i=0;i<4;i++) document.getElementById(`${p}${i}`)?.classList.toggle('filled',i<buf.length);
+}
+
+// ─── TABS ───
+function switchTab(tab) {
+  CS.curTab=tab;
+  ['chatScreen','saveScreen','settingsScreen'].forEach(id=>document.getElementById(id)?.classList.remove('show'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(tab==='chat'){
+    document.getElementById('chatScreen').style.display='flex';
+    document.getElementById('chatScreen').style.flexDirection='column';
+    document.getElementById('chatScreen').style.flex='1';
+    document.getElementById('chatScreen').style.overflow='hidden';
+    document.getElementById('saveScreen').style.display='none';
+    document.getElementById('settingsScreen').style.display='none';
+    document.getElementById('nav-chat').classList.add('active');
+    renderMsgs();
+  } else if(tab==='save'){
+    document.getElementById('chatScreen').style.display='none';
+    document.getElementById('saveScreen').style.display='flex';
+    document.getElementById('saveScreen').style.flexDirection='column';
+    document.getElementById('saveScreen').style.flex='1';
+    document.getElementById('saveScreen').style.overflow='hidden';
+    document.getElementById('settingsScreen').style.display='none';
+    document.getElementById('nav-save').classList.add('active');
+    renderSaveBox();
+  } else {
+    document.getElementById('chatScreen').style.display='none';
+    document.getElementById('saveScreen').style.display='none';
+    document.getElementById('settingsScreen').style.display='flex';
+    document.getElementById('settingsScreen').style.flexDirection='column';
+    document.getElementById('settingsScreen').style.flex='1';
+    document.getElementById('settingsScreen').style.overflow='hidden';
+    document.getElementById('nav-sett').classList.add('active');
+    updateSettingsUI();
+  }
+}
+
+// ─── HEADER ───
+const UI = {
+  S:{name:'S',bgClass:'s',color:'linear-gradient(135deg,#2563eb,#60a5fa)'},
+  V:{name:'V',bgClass:'v',color:'linear-gradient(135deg,#be185d,#f472b6)'}
+};
+function updateHeader() {
+  const other = CS.user==='S'?'V':'S';
+  const av=document.getElementById('chAv');
+  av.className=`ch-av ${UI[other].bgClass}`;
+  av.innerHTML=`${other}<div class="online-dot ${CS.status[other]===null?'on':'off'}" id="onlineDot"></div>`;
+  document.getElementById('chName').textContent=other;
+  updateStatusTxt();
+}
+function updateStatusTxt() {
+  const other=CS.user==='S'?'V':'S';
+  const st=document.getElementById('chStatus');
+  if(CS.status[other]===null){
+    st.textContent='Active now'; st.className='ch-status on';
+  } else {
+    st.textContent='Last seen '+fmtTime(CS.status[other]);
+    st.className='ch-status';
+  }
+}
+function fmtTime(ts){
+  const d=Date.now()-ts, m=Math.floor(d/60000), h=Math.floor(d/3600000);
+  if(m<1)return'abhi abhi';
+  if(m<60)return m+'m pehle';
+  if(h<24)return h+'h pehle';
+  return new Date(ts).toLocaleDateString('hi-IN');
+}
+setInterval(updateStatusTxt,15000);
+
+// ─── MESSAGES ───
+function sendMsg() {
+  const inp=document.getElementById('msgInput');
+  const txt=inp.value.trim(); if(!txt)return;
+  addMsg({type:'text',text:txt,sender:CS.user,time:Date.now(),seen:false});
+  inp.value=''; autoResize(inp);
+}
+function addMsg(m) {
+  m.id=Date.now()+Math.random();
+  m.del=Date.now()+4*60*1000;
+  CS.messages.push(m); saveCS();
+  renderMsgs(); scrollBottom();
+}
+function renderMsgs() {
+  const area=document.getElementById('msgsArea');
+  const other=CS.user==='S'?'V':'S';
+  CS.messages.forEach(m=>{ if(m.sender===other&&!m.seen)m.seen=true; });
+  area.innerHTML='<div class="date-sep"><span>Aaj</span></div>';
+  CS.messages.forEach(msg=>{
+    const sent=msg.sender===CS.user;
+    const row=document.createElement('div');
+    row.className=`msg-row ${sent?'sent':'recv'}`;
+    row.dataset.id=msg.id;
+    const rem=Math.max(0,Math.ceil((msg.del-Date.now())/1000));
+    const timer=`${Math.floor(rem/60)}:${(rem%60).toString().padStart(2,'0')}`;
+    let content='';
+    if(msg.type==='image'){
+      content=`<div class="img-wrap"><img class="msg-img" src="${msg.src}" onclick="openImg('${msg.src}')">
+        ${!sent?`<button class="save-img-btn" onclick="saveImg('${msg.src}',event)">💾</button>`:''}</div>`;
+    } else {
+      content=`<div class="msg-bubble">${esc(msg.text)}</div>`;
+    }
+    const time=new Date(msg.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const tick=sent?`<span class="tick ${msg.seen?'seen':'unseen'}">✓✓</span>`:'';
+    row.innerHTML=`${content}<div style="display:flex;flex-direction:column;align-items:${sent?'flex-end':'flex-start'}">
+      <div class="msg-meta">${time} ${tick}</div>
+      <div class="del-timer" id="t_${msg.id}">🕐 ${timer}</div></div>`;
+    area.appendChild(row);
+  });
+  saveCS();
+}
+function scrollBottom(){ const a=document.getElementById('msgsArea'); setTimeout(()=>a.scrollTop=a.scrollHeight,40); }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+// ─── AUTO DELETE ───
+function startAutoDelete(){
+  setInterval(()=>{
+    const now=Date.now();
+    const before=CS.messages.length;
+    CS.messages=CS.messages.filter(m=>m.del>now);
+    if(CS.messages.length!==before) renderMsgs();
+    CS.messages.forEach(m=>{
+      const el=document.getElementById(`t_${m.id}`);
+      if(el){
+        const r=Math.max(0,Math.ceil((m.del-now)/1000));
+        el.textContent=`🕐 ${Math.floor(r/60)}:${(r%60).toString().padStart(2,'0')}`;
+        el.className=r<30?'del-timer urgent':'del-timer';
+      }
+    });
+  },1000);
+}
+
+// ─── IMAGE ───
+function handleFile(e){
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>addMsg({type:'image',src:ev.target.result,sender:CS.user,time:Date.now(),seen:false});
+  r.readAsDataURL(f); e.target.value='';
+}
+function saveImg(src,event){
+  event?.stopPropagation();
+  if(!CS.saveBox[CS.user])CS.saveBox[CS.user]=[];
+  if(!CS.saveBox[CS.user].includes(src)){
+    CS.saveBox[CS.user].push(src); saveCS();
+    showToast('📥 Save Box mein save ho gayi!');
+  } else showToast('Pehle se saved hai!');
+}
+function openImg(src){ document.getElementById('imgOverlaySrc').src=src; document.getElementById('imgOverlay').classList.add('open'); }
+function closeImgOverlay(){ document.getElementById('imgOverlay').classList.remove('open'); }
+
+// ─── SAVE BOX ───
+function renderSaveBox(){
+  const tab=CS.saveTab;
+  const grid=document.getElementById('saveGrid');
+  if(tab!==CS.user){
+    grid.innerHTML=`<div class="save-empty"><div class="ei">🔒</div><p>${tab} ka private box hai.<br>Sirf ${tab} dekh sakta/sakti hai.</p></div>`;
+    return;
+  }
+  const items=CS.saveBox[tab]||[];
+  if(!items.length){
+    grid.innerHTML=`<div class="save-empty"><div class="ei">🖼️</div><p>Abhi koi photo save nahi.<br>Photo pe 💾 tap karo.</p></div>`;
+    return;
+  }
+  grid.innerHTML=items.map(src=>`<div class="save-item" onclick="openImg('${src}')"><img src="${src}"></div>`).join('');
+}
+function switchSaveTab(tab,btn){
+  CS.saveTab=tab;
+  document.querySelectorAll('.save-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSaveBox();
+}
+
+// ─── SETTINGS ───
+function updateSettingsUI(){
+  const u=CS.user;
+  const el=document.getElementById('myAvIcon');
+  el.style.background=UI[u].color; el.style.borderRadius='10px';
+  el.textContent=u;
+  document.getElementById('myNameSett').textContent=u;
+}
+
+// ─── EMERGENCY ───
+function triggerSOS(){
+  document.getElementById('chatApp').classList.remove('show');
+  document.getElementById('fakeScreen').classList.add('show');
+  document.getElementById('fakeScreen').onclick=()=>{
+    document.getElementById('fakeScreen').classList.remove('show');
+    // Reset to lock screen
+    document.getElementById('chatApp').classList.add('show');
+    document.getElementById('lockScreen').classList.remove('hidden');
+    document.getElementById('mainUI').style.display='none';
+    CS.pin=''; updateDots('d');
+  };
+}
+
+// ─── REMOTE LOGOUT ───
+function openLogoutModal(){
+  const other=CS.user==='S'?'V':'S';
+  document.getElementById('logoutSub').textContent=`${other} ko logout karna chahte ho? Unhe dubara PIN daalna padega.`;
+  document.getElementById('logoutModal').classList.add('open');
+}
+function doRemoteLogout(){
+  const other=CS.user==='S'?'V':'S';
+  CS.loggedIn[other]=false; CS.status[other]=Date.now();
+  saveCS(); closeOverlay('logoutModal');
+  showToast(`✓ ${other} ko logout kar diya`);
+  updateHeader();
+}
+function logoutSelf(){
+  CS.status[CS.user]=Date.now(); CS.loggedIn[CS.user]=false; CS.user=null;
+  saveCS();
+  document.getElementById('lockScreen').classList.remove('hidden');
+  document.getElementById('mainUI').style.display='none';
+  CS.pin=''; updateDots('d');
+  document.querySelectorAll('.u-btn').forEach(b=>b.classList.remove('sel'));
+}
+
+// ─── CHANGE PIN ───
+function openChangePIN(){ CS.cpPin=''; updateDots('cp'); document.getElementById('changePINModal').classList.add('open'); }
+function cpn(n){ if(CS.cpPin.length>=4)return; CS.cpPin+=n; updateDots('cp'); if(CS.cpPin.length===4)setTimeout(cpe,180); }
+function cpd(){ CS.cpPin=CS.cpPin.slice(0,-1); updateDots('cp'); }
+function cpe(){ if(CS.cpPin.length<4)return; PINS[CS.user]=CS.cpPin; saveCS(); closeOverlay('changePINModal'); showToast('✓ PIN change ho gaya!'); CS.cpPin=''; }
+
+// ─── MISC ───
+function closeOverlay(id){ document.getElementById(id).classList.remove('open'); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,90)+'px'; }
+document.getElementById('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} });
+
+// ─── INIT ───
+loadCS();
+</script>
+</body>
+</html>
